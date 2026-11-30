@@ -1,0 +1,530 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Helpful Hearts — Find Rural Doctors &amp; Clinics Nearby</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><path d='M16 28C15 28 4 19 3 12.6C2.3 8.5 5 4.6 9.3 4.2C12 4 14.3 5.2 16 7.3C17.7 5.2 20 4 22.7 4.2C27 4.6 29.7 8.5 28.8 12.6C27.5 18.7 17 28 16 28Z' fill='%230d6efd'/></svg>" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Devanagari:wght@400;600;700&family=Noto+Sans+Gujarati:wght@400;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="app-backdrop">
+    <div class="app-shell">
+      <!-- Top Navigation Bar -->
+      <header class="topbar">
+        <a href="#find-doctor" class="brand" id="brandHomeBtn" aria-label="Helpful Hearts Home">
+          <svg class="brand-logo" viewBox="0 0 32 32" fill="none" aria-hidden="true">
+            <path d="M16 28.2C15.5 28.2 15 28 14.6 27.6C12.2 25.4 4.5 18.7 3.2 12.6C2.3 8.5 5.1 4.6 9.3 4.2C11.9 4 14.3 5.2 16 7.3C17.7 5.2 20.1 4 22.7 4.2C26.9 4.6 29.7 8.5 28.8 12.6C27.5 18.7 19.8 25.4 17.4 27.6C17 28 16.5 28.2 16 28.2Z" fill="#0d6efd"/>
+            <path d="M16 7.3C14.3 5.2 11.9 4 9.3 4.2C5.1 4.6 2.3 8.5 3.2 12.6C4.2 17.2 9.1 22.3 13 26.1L16 21.5V7.3Z" fill="#e11d48"/>
+          </svg>
+          <span class="brand-text" id="brandText">Helpful Hearts</span>
+        </a>
+
+        <nav class="main-nav" aria-label="Primary Navigation">
+          <button type="button" class="nav-link" data-view="services" id="navServices">Services</button>
+          <button type="button" class="nav-link active" data-view="finder" id="navAppointment">Appointment</button>
+          <button type="button" class="nav-link" data-view="schedule">
+            <span id="navScheduleText">My Schedule</span>
+            <span class="nav-pill-count" id="navScheduleCount">0</span>
+          </button>
+          <button type="button" class="nav-link" data-view="faq" id="navFaq">Help&amp;FAQ</button>
+        </nav>
+
+        <div class="topbar-actions">
+          <!-- Language Switcher (English / हिन्दी / ગુજરાતી) -->
+          <div class="lang-switcher" id="topbarLangSwitcher" role="group" aria-label="Select Language">
+            <button type="button" class="lang-btn active" data-lang="en" title="English">EN</button>
+            <button type="button" class="lang-btn" data-lang="hi" title="हिन्दी (Hindi)">हिन्दी</button>
+            <button type="button" class="lang-btn" data-lang="gu" title="ગુજરાતી (Gujarati)">ગુજરાતી</button>
+          </div>
+
+          <button type="button" class="icon-action-btn" id="savedFilterBtn" title="Saved Doctors" aria-label="Saved Doctors">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+              <path d="M12 20.5s-7.5-4.8-9.2-9.2C1.7 8.2 3.7 5 7 4.7c2-.2 3.8.8 5 2.4 1.2-1.6 3-2.6 5-2.4 3.3.3 5.3 3.5 4.2 6.6-1.7 4.4-9.2 9.2-9.2 9.2Z" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+            <span class="badge-dot badge-red" id="savedCountBadge">0</span>
+          </button>
+
+          <div class="notif-wrapper">
+            <button type="button" class="icon-action-btn" id="notifBellBtn" title="Notifications" aria-label="Notifications">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                <path d="M15 17h5l-1.4-1.4A2 2 0 0 1 18 14.2V11a6 6 0 1 0-12 0v3.2a2 2 0 0 1-.6 1.4L4 17h5m6 0a3 3 0 1 1-6 0h6Z" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+              <span class="badge-dot badge-blue" id="notifCountBadge">0</span>
+            </button>
+
+            <!-- Notifications Popover -->
+            <div class="popover-panel hidden" id="notifPopover" role="region" aria-label="Notifications">
+              <div class="popover-header">
+                <div>
+                  <h3 id="notifHeaderTitle">Notifications</h3>
+                  <span class="popover-sub" id="notifUnreadText">All caught up</span>
+                </div>
+                <button type="button" class="text-btn" id="markAllReadBtn">Mark all read</button>
+              </div>
+              <div class="notif-list" id="notifList"></div>
+            </div>
+          </div>
+
+          <button type="button" class="profile-trigger" id="openProfileBtn" title="My Health Profile &amp; Symptoms">
+            <span class="profile-avatar" id="topbarAvatar">A</span>
+            <span class="profile-trigger-meta">
+              <span class="profile-trigger-name" id="topbarName">My Profile</span>
+              <span class="profile-trigger-vitals" id="topbarVitals">Set vitals</span>
+            </span>
+          </button>
+        </div>
+      </header>
+
+      <!-- Simple 3-step easy guide banner -->
+      <div class="easy-guide-strip" id="easyGuideStrip">
+        <span class="guide-badge">✨</span>
+        <span id="simpleNavHintText">Easy 3-Step Care: 1. Set Health Profile  →  2. Pick Category or Rural Area  →  3. Book, Call or Chat</span>
+      </div>
+
+      <!-- VIEW 1: FIND YOUR DOCTOR (Main View Matching Screenshot) -->
+      <main id="view-finder" class="main-content view-section">
+        <section class="hero-search-section">
+          <div class="hero-title-row">
+            <div>
+              <h1 class="hero-title" id="heroTitle">Find Your Doctor</h1>
+              <p class="hero-subtitle" id="heroSyncBanner">
+                Rural clinics, nearby specialists &amp; instant telehealth — your age, height, weight &amp; symptoms are shared automatically.
+              </p>
+            </div>
+            <button type="button" class="vitals-status-chip" id="heroProfileChip">
+              <span class="status-pulse"></span>
+              <span id="heroVitalsSummary">Profile ready</span>
+            </button>
+          </div>
+
+          <!-- Search Bar Row -->
+          <form class="search-bar-grid" id="doctorSearchForm">
+            <div class="search-field">
+              <svg class="field-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                <circle cx="11" cy="11" r="7" />
+                <path d="m20 20-3.5-3.5" stroke-linecap="round" />
+              </svg>
+              <input
+                type="text"
+                id="searchQueryInput"
+                placeholder="Search doctor, symptom or categories"
+                autocomplete="off"
+              />
+            </div>
+
+            <div class="search-field date-time-popover-anchor">
+              <svg class="field-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                <rect x="3" y="5" width="18" height="16" rx="2.5" />
+                <path d="M16 3v4M8 3v4M3 10h18" stroke-linecap="round" />
+              </svg>
+              <button type="button" class="field-trigger-btn" id="searchDateTimeBtn">
+                <span id="searchDateTimeLabel">Select date and time</span>
+              </button>
+              <div class="mini-dropdown hidden" id="searchDateTimeDropdown">
+                <label class="mini-label"><span id="prefDateLabel">Preferred Date</span>
+                  <input type="date" id="globalDateInput" />
+                </label>
+                <label class="mini-label"><span id="prefTimeLabel">Preferred Time</span>
+                  <select id="globalTimeInput">
+                    <option value="" id="anyTimeOption">Any time slot</option>
+                  </select>
+                </label>
+                <div class="mini-dropdown-actions">
+                  <button type="button" class="btn-ghost-sm" id="clearGlobalDateTime">Clear</button>
+                  <button type="button" class="btn-primary-sm" id="applyGlobalDateTime">Apply</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="search-field location-anchor">
+              <svg class="field-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                <path d="M12 21s-6-5.3-6-10.5a6 6 0 1 1 12 0C18 15.7 12 21 12 21Z" />
+                <circle cx="12" cy="10.5" r="2.2" />
+              </svg>
+              <input
+                type="text"
+                id="searchLocationInput"
+                placeholder="Location or clinics name"
+                autocomplete="off"
+              />
+              <button type="button" class="nearby-detect-btn" id="detectNearbyBtn" title="Search nearby rural areas">
+                Nearby
+              </button>
+              <div class="location-suggestions hidden" id="locationSuggestions"></div>
+            </div>
+
+            <button type="submit" class="find-doctor-btn" id="findDoctorSubmitBtn">Find Doctor</button>
+          </form>
+
+          <!-- Nearby Rural Quick Filters -->
+          <div class="nearby-strip">
+            <span class="nearby-strip-label" id="nearbyAreasLabel">Nearby rural areas:</span>
+            <div class="nearby-pills" id="nearbyAreaPills"></div>
+            <div class="radius-control">
+              <label for="radiusSelect" id="radiusLabel">Radius:</label>
+              <select id="radiusSelect">
+                <option value="99">All areas</option>
+                <option value="5">Within 5 km</option>
+                <option value="8">Within 8 km</option>
+                <option value="12">Within 12 km</option>
+              </select>
+            </div>
+          </div>
+        </section>
+
+        <!-- Categories Strip -->
+        <section class="categories-section">
+          <div class="section-head-inline">
+            <h2 class="section-heading" id="categoriesTitle">Categories</h2>
+            <span class="categories-hint" id="activeCategoryLabel">Showing General</span>
+          </div>
+          <div class="categories-track" id="categoriesTrack" role="tablist" aria-label="Doctor Categories"></div>
+        </section>
+
+        <!-- Top Rated Doctors + Split Map -->
+        <section class="results-section">
+          <div class="results-header">
+            <div class="results-title-wrap">
+              <h2 class="section-heading" id="topRatedTitle">Top Rated Doctors</h2>
+              <span class="results-count" id="resultsCountText"></span>
+            </div>
+            <div class="consultation-toggles">
+              <button type="button" class="mode-toggle-btn" id="filterOnlineBtn" data-mode="online">
+                Online Consultations
+              </button>
+              <button type="button" class="mode-toggle-btn" id="filterHomeVisitBtn" data-mode="home">
+                Doctor Home Visit
+              </button>
+            </div>
+          </div>
+
+          <div class="split-workspace">
+            <!-- Left Column: Doctor Cards -->
+            <div class="doctor-list-column" id="doctorCardsList"></div>
+
+            <!-- Right Column: Interactive Rural Map -->
+            <aside class="map-column" aria-label="Nearby Rural Clinics Map">
+              <div class="map-card">
+                <div class="map-toolbar">
+                  <div class="map-toolbar-left">
+                    <span class="map-pill">
+                      <span class="map-dot-live"></span>
+                      <span id="mapUserAreaLabel">Greenfield Area</span>
+                    </span>
+                  </div>
+                  <div class="map-toolbar-right">
+                    <button type="button" class="map-ctrl-btn" id="mapCenterBtn" title="Center on My Location">⌖</button>
+                    <button type="button" class="map-ctrl-btn" id="mapZoomInBtn" title="Zoom In">+</button>
+                    <button type="button" class="map-ctrl-btn" id="mapZoomOutBtn" title="Zoom Out">−</button>
+                  </div>
+                </div>
+
+                <!-- Stylized Interactive SVG Map matching screenshot aesthetic -->
+                <div class="map-canvas" id="ruralMapCanvas">
+                  <svg class="map-svg" id="ruralMapSvg" viewBox="0 0 560 440" preserveAspectRatio="xMidYMid slice">
+                    <path d="M 430 0 C 445 90, 480 140, 520 210 C 545 255, 535 350, 560 440 L 560 0 Z" fill="#dcebf7" opacity="0.7" />
+                    <path d="M 0 365 Q 140 345 270 385 T 560 390 L 560 440 L 0 440 Z" fill="#e2eef8" opacity="0.65" />
+
+                    <rect x="42" y="46" width="96" height="58" rx="12" fill="#e4eee5" />
+                    <rect x="330" y="290" width="110" height="72" rx="14" fill="#e4eee5" />
+                    <circle cx="195" cy="240" r="34" fill="#e6efe7" />
+
+                    <g stroke="#ffffff" stroke-linecap="round">
+                      <line x1="0" y1="78" x2="560" y2="62" stroke-width="5" />
+                      <line x1="0" y1="152" x2="560" y2="144" stroke-width="6" />
+                      <line x1="0" y1="226" x2="560" y2="236" stroke-width="5" />
+                      <line x1="0" y1="305" x2="560" y2="294" stroke-width="6" />
+                      <line x1="0" y1="378" x2="560" y2="372" stroke-width="4" />
+
+                      <line x1="88" y1="0" x2="72" y2="440" stroke-width="5" />
+                      <line x1="178" y1="0" x2="188" y2="440" stroke-width="7" />
+                      <line x1="274" y1="0" x2="264" y2="440" stroke-width="5" />
+                      <line x1="366" y1="0" x2="378" y2="440" stroke-width="7" />
+                      <line x1="464" y1="0" x2="452" y2="440" stroke-width="5" />
+
+                      <path d="M 10 38 Q 220 120 330 220 T 540 420" fill="none" stroke="#ffffff" stroke-width="11" />
+                      <path d="M 10 38 Q 220 120 330 220 T 540 420" fill="none" stroke="#dfe7f0" stroke-width="2" stroke-dasharray="6 5" />
+                    </g>
+
+                    <g class="map-labels" fill="#8b9bb0" font-family="Plus Jakarta Sans, sans-serif" font-weight="700" font-size="11" letter-spacing="1.2">
+                      <text x="64" y="136">OAKRIDGE VALLEY</text>
+                      <text x="242" y="88">SUNSET MEADOWS</text>
+                      <text x="275" y="196">GREENFIELD</text>
+                      <text x="382" y="274">RIVERBEND PHC</text>
+                      <text x="58" y="292">PINEHURST</text>
+                      <text x="172" y="346">MAPLE CREEK</text>
+                    </g>
+
+                    <g fill="#9aa9bc" font-family="Plus Jakarta Sans, sans-serif" font-size="9.5" font-weight="600">
+                      <text x="195" y="140">Mill Creek Rd</text>
+                      <text x="310" y="222">Joralekon Rd</text>
+                      <text x="142" y="286" transform="rotate(-87 142 286)">Valley Farm Rd</text>
+                      <text x="385" y="138" transform="rotate(86 385 138)">Riverbank Hwy</text>
+                    </g>
+
+                    <path id="mapRouteLine" class="map-route-line hidden" d="" />
+                  </svg>
+
+                  <div class="map-pins-layer" id="mapPinsLayer"></div>
+                </div>
+
+                <div class="map-clinic-popup hidden" id="mapClinicPopup"></div>
+              </div>
+            </aside>
+          </div>
+        </section>
+      </main>
+
+      <!-- VIEW 2: MY APPOINTMENTS & CUSTOM SCHEDULE CREATOR -->
+      <main id="view-schedule" class="main-content view-section hidden">
+        <div class="schedule-page-header">
+          <div>
+            <h1 class="hero-title" id="schedulePageTitle">Appointments &amp; Schedule</h1>
+            <p class="hero-subtitle" id="schedulePageSubtitle">Manage your rural clinic visits, online consultations, or create a custom appointment schedule.</p>
+          </div>
+          <button type="button" class="find-doctor-btn" id="openFinderFromSchedule">+ Find Another Doctor</button>
+        </div>
+
+        <div class="schedule-grid">
+          <section class="panel-card">
+            <div class="panel-card-head">
+              <h2 id="createSchedHeading">Create a Schedule / Appointment</h2>
+              <span class="chip-blue" id="autoSharesChip">Auto-shares your profile</span>
+            </div>
+            <form id="customScheduleForm" class="stack-form">
+              <div class="form-row-2">
+                <label><span id="lblSchedCat">Category</span>
+                  <select id="schedCategorySelect"></select>
+                </label>
+                <label><span id="lblSchedDoc">Select Doctor</span>
+                  <select id="schedDoctorSelect"></select>
+                </label>
+              </div>
+              <div class="form-row-2">
+                <label><span id="lblSchedDate">Date</span>
+                  <input type="date" id="schedDateInput" required />
+                </label>
+                <label><span id="lblSchedTime">Time Slot</span>
+                  <select id="schedTimeSelect" required></select>
+                </label>
+              </div>
+              <div class="form-row-2">
+                <label><span id="lblSchedMode">Visit Mode</span>
+                  <select id="schedModeSelect"></select>
+                </label>
+                <label><span id="lblSchedFreq">Schedule Frequency</span>
+                  <select id="schedFrequencySelect"></select>
+                </label>
+              </div>
+              <label><span id="lblSchedNotes">Notes for Doctor (Optional)</span>
+                <input type="text" id="schedNotesInput" placeholder="e.g., Need blood pressure check &amp; prescription refill" />
+              </label>
+
+              <div class="shared-vitals-mini" id="schedSharedVitalsPreview"></div>
+
+              <button type="submit" class="find-doctor-btn full-width" id="createScheduleBtn">Create Schedule &amp; Book</button>
+            </form>
+          </section>
+
+          <section class="panel-card">
+            <div class="panel-card-head">
+              <h2 id="bookedAptsHeading">Your Booked Appointments &amp; Schedules</h2>
+              <div class="filter-pills-sm">
+                <button type="button" class="pill-tab active" data-sched-filter="all" id="schedFilterAll">All</button>
+                <button type="button" class="pill-tab" data-sched-filter="Confirmed" id="schedFilterUpcoming">Upcoming</button>
+                <button type="button" class="pill-tab" data-sched-filter="Completed" id="schedFilterCompleted">Completed</button>
+              </div>
+            </div>
+            <div id="appointmentsListContainer" class="appointments-list"></div>
+          </section>
+        </div>
+      </main>
+
+      <!-- VIEW 3: SERVICES -->
+      <main id="view-services" class="main-content view-section hidden">
+        <div class="schedule-page-header">
+          <div>
+            <h1 class="hero-title" id="servicesTitle">Rural Healthcare Services</h1>
+            <p class="hero-subtitle" id="servicesSubtitle">Connecting remote communities with verified doctors, home visits, and continuous symptom tracking.</p>
+          </div>
+          <button type="button" class="find-doctor-btn" data-jump-finder id="servicesBrowseBtn">Browse Doctors</button>
+        </div>
+        <div class="services-grid" id="servicesGrid"></div>
+      </main>
+
+      <!-- VIEW 4: HELP & FAQ -->
+      <main id="view-faq" class="main-content view-section hidden">
+        <div class="schedule-page-header">
+          <div>
+            <h1 class="hero-title" id="faqTitle">Help &amp; FAQ</h1>
+            <p class="hero-subtitle" id="faqSubtitle">Quick answers on sharing your health profile, contacting rural clinics, and booking appointments.</p>
+          </div>
+          <button type="button" class="find-doctor-btn" data-jump-finder id="faqBackBtn">Back to Find Doctor</button>
+        </div>
+        <div class="faq-list" id="faqList"></div>
+      </main>
+    </div>
+  </div>
+
+  <!-- FIRST-OPEN ONBOARDING MODAL -->
+  <div class="modal-backdrop hidden" id="onboardingModal" role="dialog" aria-modal="true" aria-labelledby="onboardingTitle">
+    <div class="modal-card onboarding-card">
+      <div class="onboarding-header">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:8px;">
+          <div class="onboarding-badge" style="margin-bottom:0;" id="onbStepBadge">Step 1 · Health Profile Setup</div>
+          <div class="lang-switcher" id="onbLangSwitcher" role="group" aria-label="Choose Language">
+            <button type="button" class="lang-btn active" data-lang="en">EN</button>
+            <button type="button" class="lang-btn" data-lang="hi">हिन्दी</button>
+            <button type="button" class="lang-btn" data-lang="gu">ગુજરાતી</button>
+          </div>
+        </div>
+        <h2 id="onboardingTitle">Tell us about you before seeing doctors</h2>
+        <p id="onboardingDesc">Enter your <strong>age, height, weight</strong>, and any <strong>current symptoms</strong>. Your profile is updated immediately so every doctor you talk to already has your details.</p>
+      </div>
+
+      <form id="onboardingForm" class="stack-form">
+        <div class="form-row-2">
+          <label><span id="lblOnbName">Your Name</span>
+            <input type="text" id="onbName" placeholder="e.g., Alex Rivera" value="Alex Rivera" required />
+          </label>
+          <label><span id="lblOnbArea">Nearby Rural Area</span>
+            <select id="onbArea"></select>
+          </label>
+        </div>
+
+        <div class="form-row-3">
+          <label><span id="lblOnbAge">Age (years) *</span>
+            <input type="number" id="onbAge" min="1" max="120" placeholder="28" required />
+          </label>
+          <label><span id="lblOnbHeight">Height (cm) *</span>
+            <input type="number" id="onbHeight" min="40" max="250" placeholder="170" required />
+          </label>
+          <label><span id="lblOnbWeight">Weight (kg) *</span>
+            <input type="number" id="onbWeight" min="5" max="300" step="0.1" placeholder="68" required />
+          </label>
+        </div>
+
+        <div class="bmi-live-bar" id="onbBmiPreview">Enter height &amp; weight to calculate BMI automatically.</div>
+
+        <div class="symptom-picker-box">
+          <label class="box-label" id="lblOnbSymptoms">Current Symptoms (Select all that apply)</label>
+          <div class="symptom-chips-wrap" id="onbSymptomsChips"></div>
+          <div class="custom-symptom-row">
+            <input type="text" id="onbCustomSymptom" placeholder="Add another symptom (e.g., Knee swelling)" />
+            <button type="button" class="btn-secondary-sm" id="onbAddSymptomBtn">+ Add</button>
+          </div>
+        </div>
+
+        <button type="submit" class="find-doctor-btn full-width" id="onbSubmitBtn">Save Profile &amp; Find Doctors</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- MY PROFILE & SYMPTOMS MODAL -->
+  <div class="modal-backdrop hidden" id="profileModal" role="dialog" aria-modal="true" aria-labelledby="profileModalTitle">
+    <div class="modal-card profile-modal-card">
+      <div class="modal-top">
+        <div>
+          <span class="chip-blue" id="profModalBadge">Synced With All Doctors</span>
+          <h2 id="profileModalTitle">My Health Profile &amp; Symptoms</h2>
+        </div>
+        <button type="button" class="close-modal-btn" data-close-modal="profileModal" aria-label="Close">✕</button>
+      </div>
+
+      <div class="profile-modal-grid">
+        <form id="profileEditForm" class="stack-form">
+          <div class="form-row-2">
+            <label><span id="lblProfName">Full Name</span>
+              <input type="text" id="profName" required />
+            </label>
+            <label><span id="lblProfArea">Rural Village / Area</span>
+              <select id="profArea"></select>
+            </label>
+          </div>
+          <div class="form-row-3">
+            <label><span id="lblProfAge">Age (yrs)</span>
+              <input type="number" id="profAge" min="1" max="120" required />
+            </label>
+            <label><span id="lblProfHeight">Height (cm)</span>
+              <input type="number" id="profHeight" min="40" max="250" required />
+            </label>
+            <label><span id="lblProfWeight">Weight (kg)</span>
+              <input type="number" id="profWeight" min="5" max="300" step="0.1" required />
+            </label>
+          </div>
+          <div class="form-row-2">
+            <label><span id="lblProfBlood">Blood Group</span>
+              <select id="profBloodGroup">
+                <option value="O+">O+</option>
+                <option value="O-">O-</option>
+                <option value="A+">A+</option>
+                <option value="A-">A-</option>
+                <option value="B+">B+</option>
+                <option value="B-">B-</option>
+                <option value="AB+">AB+</option>
+                <option value="AB-">AB-</option>
+              </select>
+            </label>
+            <label><span id="lblProfNotes">Symptom Duration / Note</span>
+              <input type="text" id="profNotes" placeholder="e.g., Mild fever since 2 days" />
+            </label>
+          </div>
+
+          <div class="symptom-picker-box">
+            <label class="box-label" id="lblProfSymptoms">Active Symptoms</label>
+            <div class="symptom-chips-wrap" id="profSymptomsChips"></div>
+            <div class="custom-symptom-row">
+              <input type="text" id="profCustomSymptom" placeholder="Type custom symptom..." />
+              <button type="button" class="btn-secondary-sm" id="profAddSymptomBtn">+ Add</button>
+            </div>
+          </div>
+
+          <div class="profile-form-actions">
+            <button type="submit" class="find-doctor-btn" id="profUpdateBtn">Update My Profile</button>
+            <button type="button" class="btn-ghost-sm" id="reopenOnboardingBtn">Reset First-Open Prompt</button>
+          </div>
+        </form>
+
+        <aside class="doctor-view-preview">
+          <div class="preview-header">
+            <span class="status-pulse"></span>
+            <strong id="whatDoctorsSeeTitle">What Doctors See Automatically</strong>
+          </div>
+          <p class="preview-desc" id="whatDoctorsSeeDesc">Whenever you call, message, or book an appointment, the doctor receives this summary upfront:</p>
+          <div class="shared-card-box" id="doctorFacingPreview"></div>
+        </aside>
+      </div>
+    </div>
+  </div>
+
+  <!-- DOCTOR PROFILE, REVIEWS & LIVE CONSULTATION MODAL -->
+  <div class="modal-backdrop hidden" id="doctorModal" role="dialog" aria-modal="true" aria-labelledby="docModalName">
+    <div class="modal-card doctor-modal-card">
+      <div class="modal-top">
+        <div class="doc-modal-hero" id="docModalHeader"></div>
+        <button type="button" class="close-modal-btn" data-close-modal="doctorModal" aria-label="Close">✕</button>
+      </div>
+
+      <div class="auto-shared-banner" id="docModalSharedBanner"></div>
+
+      <div class="modal-tabs" role="tablist">
+        <button type="button" class="modal-tab active" data-doc-tab="overview" id="docTabBtnOverview">Overview &amp; Schedule</button>
+        <button type="button" class="modal-tab" data-doc-tab="chat" id="docTabBtnChat">Talk to Doctor (Chat)</button>
+        <button type="button" class="modal-tab" data-doc-tab="reviews" id="docTabBtnReviews">Patient Reviews &amp; Rate</button>
+      </div>
+
+      <div class="doc-tab-panel" id="docTabOverview"></div>
+      <div class="doc-tab-panel hidden" id="docTabChat"></div>
+      <div class="doc-tab-panel hidden" id="docTabReviews"></div>
+    </div>
+  </div>
+
+  <div class="toast-container" id="toastContainer" aria-live="polite"></div>
+
+  <script type="module" src="app.js"></script>
+</body>
+</html>
